@@ -8,6 +8,7 @@ public class Target : MonoBehaviour
 {
     [Header("Hierarchy")]
     [SerializeField] Transform visual;
+    [SerializeField] SpriteRenderer visualRenderer;
     [SerializeField] Transform bob;
 
     [Header("Play area (world units, keep clear of HUD)")]
@@ -35,6 +36,7 @@ public class Target : MonoBehaviour
         transform.position = RandomPoint(0f);
         dir = Random.insideUnitCircle.normalized;
         seed = Random.value * 100f;
+        visualRenderer.sprite = cfg.targetIcon;
         StartBob();
         SpawnIn();
     }

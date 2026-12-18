@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e15bd0e160405343be2834c5e11f2ed, type: 3}
-  m_Name: Level 2
+  m_Name: Level 3
   m_EditorClassIdentifier: Assembly-CSharp::LevelConfig
-  levelNumber: 2
-  flipsNeeded: 3
-  timeLimit: 30
-  targetSpeed: 2.5
-  targetScale: 1.5
-  hint: Target is faster and smaller
+  levelNumber: 3
+  flipsNeeded: 4
+  targetIcon: {fileID: 21300000, guid: e509e0cd810b0a8488068f9eed6eac69, type: 3}
+  timeLimit: 26
+  targetSpeed: 2
+  targetScale: 1.4
+  hint: Faster again, stay sharp.

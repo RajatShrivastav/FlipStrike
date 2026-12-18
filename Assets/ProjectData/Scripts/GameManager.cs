@@ -21,8 +21,18 @@ public class GameManager : MonoBehaviour
 
     public GameState State { get; private set; }
 
-    LevelConfig Level => levels[0];                 // only Level 1 is playable
-    LevelConfig NextLevel => levels.Length > 1 ? levels[1] : null;
+    LevelConfig Level => levels[levelIndex];                 // only Level 1 is playable
+    LevelConfig NextLevel
+    {
+        get 
+        {
+            if (levelIndex == levels.Length)
+                levelIndex = levels.Length - 1;
+            return levels[levelIndex];
+        }
+    }
+
+    private int levelIndex;
 
     int flips, score;
     float timeLeft;
@@ -47,7 +57,10 @@ public class GameManager : MonoBehaviour
                 break;
 
             case GameState.LevelComplete:
-                if (completeScreen.CanSkip && Input.GetKeyDown(KeyCode.Space)) StartLevel();
+                if (completeScreen.CanSkip && Input.GetKeyDown(KeyCode.Space))
+                {
+                    StartLevel();
+                }
                 break;
         }
     }
@@ -131,6 +144,7 @@ public class GameManager : MonoBehaviour
         hud.Hide();
         target.Hide();
         int secondsLeft = completed ? Mathf.FloorToInt(timeLeft) : 0;
+        levelIndex++;
         completeScreen.Show(flips, Level.flipsNeeded, flips * PointsPerFlip, bonus, secondsLeft, 0, NextLevel);
 
         State = GameState.LevelComplete;
