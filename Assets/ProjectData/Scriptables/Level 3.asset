@@ -15,7 +15,7 @@ MonoBehaviour:
   levelNumber: 3
   flipsNeeded: 4
   targetIcon: {fileID: 21300000, guid: e509e0cd810b0a8488068f9eed6eac69, type: 3}
-  timeLimit: 26
-  targetSpeed: 2
+  timeLimit: 30
+  targetSpeed: 2.5
   targetScale: 1.4
   hint: Faster again, stay sharp.

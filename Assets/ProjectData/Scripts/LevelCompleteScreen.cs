@@ -10,9 +10,9 @@ public class LevelCompleteScreen : MonoBehaviour
     [Serializable]
     public class PathNode
     {
-        public Image bg;
-        public GameObject check, lockIcon;
-        public TMP_Text number;
+        public Transform parent;
+        public Transform locked, opened, cleared;
+        public TMP_Text numLocked, numOpened;
     }
 
     [Header("Root")]
@@ -33,15 +33,13 @@ public class LevelCompleteScreen : MonoBehaviour
     [SerializeField] TMP_Text nextHintText;                     // "Target is faster and smaller"
 
     [Header("Bottom")]
-    //[SerializeField] PathNode[] path;                           // 5 nodes
-    [SerializeField] CanvasGroup /*getReadyText,*/ pressSpaceGroup;
-
-    [Header("Path colors")]
-    [SerializeField] Color doneColor = new(0.18f, 0.9f, 0.62f);
-    [SerializeField] Color nextColor = new(1f, 0.42f, 0.1f);
-    [SerializeField] Color lockedColor = new(0.04f, 0.17f, 0.32f);
+    public Image lineBgFill,lineFill;
+    [SerializeField] PathNode[] path;                           // 5 nodes
+    [SerializeField] CanvasGroup pressSpaceGroup,getReadyGroup;
+    [SerializeField] TMP_Text getReadyText;                     // "Target is faster and smaller"
 
     public bool CanSkip { get; private set; }
+    float lineTarget;   
 
     public void Show(int flips, int needed, int flipsScore, int bonus, int secondsLeft,
                      int finishedLevelIndex, LevelConfig next)
@@ -57,10 +55,10 @@ public class LevelCompleteScreen : MonoBehaviour
         flipsLabelText.text = flipsValueText.text = "";
         bonusLabelText.text = bonusValueText.text = "";
         totalValueText.text = "";
-        //getReadyText.text = "";
+        getReadyText.text = "";
         nextCardGroup.alpha = 0f;
         FillNextCard(next);
-        //SetupPath(finishedLevelIndex);
+        SetupPath(finishedLevelIndex);
 
         int total = flipsScore + bonus;
         var seq = DOTween.Sequence().SetId(this);
@@ -88,19 +86,40 @@ public class LevelCompleteScreen : MonoBehaviour
         seq.Append(Count(totalValueText, total, "", 0.9f));
         seq.AppendCallback(() => Pop(totalValueText.transform));
 
-        // path nodes pop one by one, next card fades in
-        //for (int i = 0; i < path.Length; i++)
-        //{
-        //    Transform n = path[i].bg.transform;
-        //    n.localScale = Vector3.zero;
-        //    seq.Insert(3.2f + i * 0.12f, n.DOScale(1f, 0.4f).SetEase(Ease.OutBack, 2.5f));
-        //}
+        int segments = path.Length - 1;
+
+        for (int i = 0; i < path.Length; i++)
+        {
+            Transform n = path[i].parent;
+            n.localScale = Vector3.zero;
+
+            float t = 3.2f + i * 0.12f;
+            seq.Insert(t, n.DOScale(1f, 0.4f).SetEase(Ease.OutBack, 2.5f));
+            if (i > 0)
+            {
+                float from = Mathf.Min((i - 1f) / segments, lineTarget);
+                float to = Mathf.Min(i / (float)segments, lineTarget);
+
+                if (to > from)
+                    seq.Insert(t - 0.12f,
+                        DOVirtual.Float(from, to, 0.12f, v => lineFill.fillAmount = v)
+                                 .SetEase(Ease.Linear));
+            }
+            seq.Insert(3.2f,DOVirtual.Float(0f, 1f, 1.5f,
+                                v => lineBgFill.fillAmount = v)
+                                .SetEase(Ease.Linear));
+        }
+
+
         seq.Insert(3.4f, nextCardGroup.DOFade(1f, 0.4f));
 
-        // GET READY countdown (does not start Level 2)
         seq.AppendInterval(1.0f);
         seq.Insert(3.4f, pressSpaceGroup.DOFade(1f, 0.4f));
-        seq.AppendCallback(() => { CanSkip = true; /*pressSpaceText.alpha = 1f; Say("GET READY");*/ });
+        seq.AppendCallback(() => { 
+            CanSkip = true;
+            getReadyGroup.DOFade(1f, 0.4f);
+            Say("GET READY"); 
+        });
         seq.AppendInterval(0.9f);
         for (int n = 3; n >= 1; n--)
         {
@@ -117,6 +136,7 @@ public class LevelCompleteScreen : MonoBehaviour
         group.alpha = 0f;
         group.blocksRaycasts = false;
         pressSpaceGroup.alpha = 0;
+        getReadyGroup.alpha = 0;
     }
 
     void FillNextCard(LevelConfig next)
@@ -131,15 +151,22 @@ public class LevelCompleteScreen : MonoBehaviour
 
     void SetupPath(int doneIndex)
     {
-        //for (int i = 0; i < path.Length; i++)
-        //{
-        //    bool done = i <= doneIndex, next = i == doneIndex + 1;
-        //    path[i].bg.color = done ? doneColor : next ? nextColor : lockedColor;
-        //    path[i].check.SetActive(done);
-        //    path[i].lockIcon.SetActive(!done && !next);
-        //    path[i].number.gameObject.SetActive(next);
-        //    path[i].number.text = (i + 1).ToString();
-        //}
+        int segments = path.Length - 1;                              // 5 nodes = 4 tukde
+        lineTarget = Mathf.Clamp01((doneIndex + 1f) / segments);
+        lineFill.fillAmount = 0f;
+        lineBgFill.fillAmount = 0f;
+        for (int i = 0; i < path.Length; i++)
+        {
+            bool done = i <= doneIndex;
+            bool next = i == doneIndex + 1;
+            bool isLocked = !done && !next;
+
+            path[i].cleared.gameObject.SetActive(done);
+            path[i].opened.gameObject.SetActive(next);
+            path[i].locked.gameObject.SetActive(isLocked);
+            path[i].numOpened.text = (i + 1).ToString();
+            path[i].numLocked.text = (i + 1).ToString();
+        }
     }
 
     Tween Count(TMP_Text label, int to, string prefix, float duration)
@@ -151,10 +178,10 @@ public class LevelCompleteScreen : MonoBehaviour
 
     void Say(string s)
     {
-        //getReadyText.text = s;
-        //getReadyText.transform.DOKill();
-        //getReadyText.transform.localScale = Vector3.one * 0.4f;
-        //getReadyText.transform.DOScale(1f, 0.35f).SetEase(Ease.OutBack, 3f);
+        getReadyText.text = s;
+        getReadyText.transform.DOKill();
+        getReadyText.transform.localScale = Vector3.one * 0.4f;
+        getReadyText.transform.DOScale(1f, 0.35f).SetEase(Ease.OutBack, 3f);
     }
 
     void Pop(Transform t)
@@ -169,7 +196,7 @@ public class LevelCompleteScreen : MonoBehaviour
         group.DOKill();
         nextCardGroup.DOKill();
         titleText.transform.DOKill();
-        //getReadyText.transform.DOKill();
+        getReadyText.transform.DOKill();
     }
 
     void OnDisable() => Kill();

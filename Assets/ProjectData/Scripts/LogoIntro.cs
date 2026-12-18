@@ -5,17 +5,17 @@ namespace FlipStrike
 {
     public class LogoIntro : MonoBehaviour
     {
+
+        [SerializeField] RectTransform logoRect;
         [SerializeField] RectTransform ring, target, bottle, ribbon;
         [SerializeField] float bottleDrop = 500f;     // how high the bottle starts
 
-        RectTransform root;
         Vector2 rootRest, bottleRest;
         Sequence seq;
 
         void Awake()
         {
-            root = (RectTransform)transform;
-            rootRest = root.anchoredPosition;
+            rootRest = logoRect.anchoredPosition;
             bottleRest = bottle.anchoredPosition;
         }
 
@@ -26,7 +26,7 @@ namespace FlipStrike
             KillAll();
 
             // start state
-            root.anchoredPosition = rootRest;
+            logoRect.anchoredPosition = rootRest;
             ring.localScale = Vector3.zero;
             target.localScale = Vector3.zero;
             ribbon.localScale = Vector3.zero;
@@ -58,14 +58,14 @@ namespace FlipStrike
         // gentle floating while waiting for Space
         void IdleLoop()
         {
-            root.DOAnchorPosY(rootRest.y + 10f, 1.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
+            logoRect.DOAnchorPosY(rootRest.y + 10f, 1.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
             target.DOScale(1.04f, 1.2f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
         }
 
         void KillAll()
         {
             seq?.Kill();
-            root.DOKill(); ring.DOKill(); target.DOKill(); bottle.DOKill(); ribbon.DOKill();
+            logoRect.DOKill(); ring.DOKill(); target.DOKill(); bottle.DOKill(); ribbon.DOKill();
         }
 
         void OnDisable() => KillAll();

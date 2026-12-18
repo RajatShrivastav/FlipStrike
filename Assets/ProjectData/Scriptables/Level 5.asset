@@ -15,7 +15,7 @@ MonoBehaviour:
   levelNumber: 5
   flipsNeeded: 6
   targetIcon: {fileID: 21300000, guid: 56f1f161c4cf58b48a89a9ed5e91b0ef, type: 3}
-  timeLimit: 22
-  targetSpeed: 3
+  timeLimit: 30
+  targetSpeed: 3.5
   targetScale: 1
   hint: Very fast, tiny target. Final level!

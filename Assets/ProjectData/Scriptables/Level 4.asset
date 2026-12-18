@@ -15,7 +15,7 @@ MonoBehaviour:
   levelNumber: 4
   flipsNeeded: 5
   targetIcon: {fileID: 21300000, guid: 867a09afa1051d8429e20bbec09b9dc7, type: 3}
-  timeLimit: 24
-  targetSpeed: 2.5
+  timeLimit: 30
+  targetSpeed: 3
   targetScale: 1.2
   hint: Fast and small, time your flip.

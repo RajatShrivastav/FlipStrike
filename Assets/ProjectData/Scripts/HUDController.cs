@@ -6,19 +6,11 @@ using UnityEngine.UI;
 
 public class HUDController : MonoBehaviour
 {
-    [Serializable]
-    public class FlipSlot
-    {
-        public GameObject root;   // whole slot (empty ring)
-        public Transform fill;    // filled icon inside, starts at scale 0
-    }
-
     [Header("Refs")]
     [SerializeField] CanvasGroup group;
     [SerializeField] TMP_Text levelText, flipsText, scoreText, timerText;
     [SerializeField] Transform timerRoot;      // gets the tick punch
     [SerializeField] Image timerRing;          // Image Type = Filled, Radial 360
-    //[SerializeField] FlipSlot[] slots;
 
     [Header("Timer colors")]
     [SerializeField] Color timerNormal = new(0.24f, 0.9f, 1f);
@@ -34,13 +26,6 @@ public class HUDController : MonoBehaviour
     {
         levelText.text = $"LEVEL <color=#FFD21F>{level}</color> / {totalLevels}";
         flipsText.text = $"0<color=#FFD21F>/{flipsNeeded}</color>";
-
-        //for (int i = 0; i < slots.Length; i++)
-        //{
-        //    slots[i].root.SetActive(i < flipsNeeded);
-        //    slots[i].fill.DOKill();
-        //    slots[i].fill.localScale = Vector3.zero;
-        //}
 
         scoreTween?.Kill();
         shownScore = 0;
@@ -63,14 +48,6 @@ public class HUDController : MonoBehaviour
         flipsText.transform.DOKill(true);
         flipsText.transform.DOPunchScale(Vector3.one * 0.35f, 0.4f, 8, 0.6f);
 
-        //if (done - 1 >= 0 && done - 1 < slots.Length)
-        //{
-        //    Transform f = slots[done - 1].fill;
-        //    f.DOKill();
-        //    f.localScale = Vector3.zero;
-        //    f.DOScale(1f, 0.55f).SetEase(Ease.OutBack, 3f);
-        //    slots[done - 1].root.transform.DOPunchScale(Vector3.one * 0.25f, 0.4f, 8, 0.6f);
-        //}
     }
 
     // score rolls up instead of jumping

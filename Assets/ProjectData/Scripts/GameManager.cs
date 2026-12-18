@@ -8,6 +8,8 @@ public class GameManager : MonoBehaviour
     public const int PointsPerFlip = 100;
     public const int BonusPerSecond = 10;
 
+    [SerializeField] bool enableLog;
+
     [Header("Config (Level 1 = index 0, Level 2 = index 1 ...)")]
     [SerializeField] LevelConfig[] levels;
 
@@ -22,16 +24,8 @@ public class GameManager : MonoBehaviour
     public GameState State { get; private set; }
 
     LevelConfig Level => levels[levelIndex];                 // only Level 1 is playable
-    LevelConfig NextLevel
-    {
-        get 
-        {
-            if (levelIndex == levels.Length)
-                levelIndex = levels.Length - 1;
-            return levels[levelIndex];
-        }
-    }
 
+    private bool lastCompleted;
     private int levelIndex;
 
     int flips, score;
@@ -39,6 +33,7 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        Debug.unityLogger.logEnabled = enableLog;
         Application.targetFrameRate = 60;
         EnterIdle();
     }
@@ -48,9 +43,12 @@ public class GameManager : MonoBehaviour
         switch (State)
         {
             case GameState.Idle:
-                if (Input.GetKeyDown(KeyCode.Space)) StartLevel();
+                if (Input.GetKeyDown(KeyCode.Space))
+                {
+                    levelIndex = 0;          
+                    StartLevel();
+                }
                 break;
-
             case GameState.Playing:
                 TickTimer();
                 if (State == GameState.Playing && Input.GetMouseButtonDown(0)) HandleClick();
@@ -59,6 +57,9 @@ public class GameManager : MonoBehaviour
             case GameState.LevelComplete:
                 if (completeScreen.CanSkip && Input.GetKeyDown(KeyCode.Space))
                 {
+                    if (lastCompleted)
+                        levelIndex = (levelIndex + 1 < levels.Length) ? levelIndex + 1 : 0; 
+
                     StartLevel();
                 }
                 break;
@@ -128,6 +129,7 @@ public class GameManager : MonoBehaviour
 
     void BeginEnding(bool completed)
     {
+        lastCompleted = completed;    
         State = GameState.Ending;
         target.Freeze();
         StartCoroutine(EndRoutine(completed));
@@ -135,17 +137,36 @@ public class GameManager : MonoBehaviour
 
     IEnumerator EndRoutine(bool completed)
     {
-        // let the celebration play before the screen switches
-        yield return new WaitForSeconds(completed ? 1.0f : 0.5f);
+        yield return new WaitForSeconds(completed ? 1f : 0.5f);
 
-        int bonus = completed ? Mathf.FloorToInt(timeLeft) * BonusPerSecond : 0;
+        LevelConfig finishedLevel = Level;
+        int finishedLevelIndex = levelIndex;
+
+        int bonus = completed
+            ? Mathf.FloorToInt(timeLeft) * BonusPerSecond
+            : 0;
+
         score += bonus;
 
         hud.Hide();
         target.Hide();
-        int secondsLeft = completed ? Mathf.FloorToInt(timeLeft) : 0;
-        levelIndex++;
-        completeScreen.Show(flips, Level.flipsNeeded, flips * PointsPerFlip, bonus, secondsLeft, 0, NextLevel);
+
+        int secondsLeft = completed
+            ? Mathf.FloorToInt(timeLeft)
+            : 0;
+
+        int nextIndex = Mathf.Min(finishedLevelIndex + 1, levels.Length - 1); // returning last level if all completed..
+        LevelConfig nextLevel = levels[nextIndex];
+
+        completeScreen.Show(
+            flips,
+            finishedLevel.flipsNeeded,
+            flips * PointsPerFlip,
+            bonus,
+            secondsLeft,
+            finishedLevelIndex,
+            nextLevel
+        );
 
         State = GameState.LevelComplete;
     }

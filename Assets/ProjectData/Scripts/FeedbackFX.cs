@@ -40,7 +40,7 @@ public class FeedbackFX : MonoBehaviour
     {
         Splash(missSplashPrefab, pos);
         //Splash(rippleParticlePrefab, pos);
-        Ripple(pos, 1f, 0.85f, new Color(1, 1, 1, 0.8f));
+        Ripple(pos, 1.35f, 0.85f, new Color(1, 1, 1, 0.8f));
         Popup("MISS", pos, missColor, 0.5f);
         Shake(0.08f, 0.18f);
     }
