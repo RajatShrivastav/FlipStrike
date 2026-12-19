@@ -1,6 +1,7 @@
 using DG.Tweening;
 using FlipStrike;
 using System;
+using System.Drawing;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,7 +22,7 @@ public class LevelCompleteScreen : MonoBehaviour
 
     [Header("Score card (label left, value right)")]
     [SerializeField] TMP_Text resultText;                       // "2 / 2"
-    [SerializeField] TMP_Text flipsLabelText, flipsValueText;   // "FLIPS 2 x 100"  |  "200"
+    [SerializeField] TMP_Text flipOutOfTotal,flipsLabelText, flipsValueText;   // "FLIPS 2 x 100"  |  "200"
     [SerializeField] TMP_Text bonusLabelText, bonusValueText;   // "TIME BONUS 18s x 10"  |  "+180"
     [SerializeField] TMP_Text totalValueText;                   // "TOTAL" label is static in the editor
 
@@ -48,10 +49,13 @@ public class LevelCompleteScreen : MonoBehaviour
         CanSkip = false;
         group.alpha = 0f;
         group.blocksRaycasts = true;
+        pressSpaceGroup.alpha = 0f;     
+        getReadyGroup.alpha = 0f;
 
         // clear everything
         titleText.transform.localScale = Vector3.zero;
         resultText.text = "";
+        flipOutOfTotal.text = "";
         flipsLabelText.text = flipsValueText.text = "";
         bonusLabelText.text = bonusValueText.text = "";
         totalValueText.text = "";
@@ -66,7 +70,11 @@ public class LevelCompleteScreen : MonoBehaviour
         seq.Append(group.DOFade(1f, 0.3f));
         seq.Join(titleText.transform.DOScale(1f, 0.6f).SetEase(Ease.OutBack, 2.5f));
 
-        seq.AppendCallback(() => { resultText.text = $"{flips} / {needed}"; Pop(resultText.transform); });
+        seq.AppendCallback(() =>
+        {
+            flipOutOfTotal.text = $"FLIPS  {flips} / {needed}";
+            Pop(flipOutOfTotal.transform);
+        });
         seq.AppendInterval(0.3f);
 
         seq.AppendCallback(() =>
@@ -74,6 +82,10 @@ public class LevelCompleteScreen : MonoBehaviour
             flipsLabelText.text = $"FLIPS  {flips} × {GameManager.PointsPerFlip}";
             Pop(flipsLabelText.transform);
         });
+
+        seq.AppendInterval(0.3f);
+        seq.AppendCallback(() => { resultText.text = $"{flips} / {needed}"; Pop(resultText.transform); });
+
         seq.Append(Count(flipsValueText, flipsScore, "", 0.6f));
 
         seq.AppendCallback(() =>
@@ -105,11 +117,10 @@ public class LevelCompleteScreen : MonoBehaviour
                         DOVirtual.Float(from, to, 0.12f, v => lineFill.fillAmount = v)
                                  .SetEase(Ease.Linear));
             }
-            seq.Insert(3.2f,DOVirtual.Float(0f, 1f, 1.5f,
-                                v => lineBgFill.fillAmount = v)
-                                .SetEase(Ease.Linear));
+           
         }
-
+        seq.Insert(3.2f, DOVirtual.Float(0f, 1f, 1.5f, v => lineBgFill.fillAmount = v)
+                          .SetEase(Ease.Linear));
 
         seq.Insert(3.4f, nextCardGroup.DOFade(1f, 0.4f));
 
@@ -117,7 +128,7 @@ public class LevelCompleteScreen : MonoBehaviour
         seq.Insert(3.4f, pressSpaceGroup.DOFade(1f, 0.4f));
         seq.AppendCallback(() => { 
             CanSkip = true;
-            getReadyGroup.DOFade(1f, 0.4f);
+            getReadyGroup.DOFade(1f, 0.4f).SetId(this);
             Say("GET READY"); 
         });
         seq.AppendInterval(0.9f);
@@ -195,6 +206,8 @@ public class LevelCompleteScreen : MonoBehaviour
         DOTween.Kill(this);
         group.DOKill();
         nextCardGroup.DOKill();
+        pressSpaceGroup.DOKill();      
+        getReadyGroup.DOKill();        
         titleText.transform.DOKill();
         getReadyText.transform.DOKill();
     }
